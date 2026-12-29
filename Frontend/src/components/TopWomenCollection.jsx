@@ -7,7 +7,7 @@ export default function TopWomenCollection() {
 
   const topWomenCollection = collectionProducts
     ?.filter((prod) => prod.category === "Women")
-    .slice(5, 13);
+    .slice(0, 5);
   return (
     <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 ">
       <Card products={topWomenCollection} />

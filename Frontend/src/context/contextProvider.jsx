@@ -1,193 +1,90 @@
-import { createContext, useEffect, useState } from "react";
-import axios from "axios";
-import { jwtDecode } from "jwt-decode";
-// import { products } from "../assets/assets";
+import { createContext, useEffect, useMemo, useState } from "react";
+import api from "../api";
 
-export const ShopContext = createContext();
+export const ShopContext = createContext(null);
 
-function ShopContextProvider({ children }) {
+function readUser() {
+  try { return JSON.parse(localStorage.getItem("sessionUser")) || null; } catch { return null; }
+}
+
+export default function ShopContextProvider({ children }) {
+  const [products, setProducts] = useState([]);
   const [cartItem, setCartItem] = useState({});
-  const [productData, setProductData] = useState([]);
-  const [collectionProducts, setCollectionProducts] = useState(null);
-  const [totalCost, setTotalCost] = useState(0);
-  const [cartQuantity, setCartQuantity] = useState(0);
+  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem("token"));
+  const [user, setUser] = useState(readUser);
   const [searchbtnClick, setSearchbtnClick] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [token, setToken] = useState("");
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    !!localStorage.getItem("token")
-  );
-
-  const [user, setUser] = useState("");
-
-  const addToCart = async (id, size) => {
-    if (!size) return alert("Select a size");
-    const authToken = localStorage.getItem("token");
-
-    if (!authToken) return alert("log in first");
-
-    const cartData = structuredClone(cartItem);
-
-    const userCart = { id: id, size: size };
-
-    const response = await axios.post(
-      "http://localhost:8000/cartItem",
-      userCart,
-      {
-        headers: { Authorization: authToken },
-      }
-    );
-
-    cartData[id] = cartData[id] || {};
-    cartData[id][size] = (cartData[id][size] || 0) + 1;
-
-    setCartItem(cartData);
-  };
-
-  const updateQuantity = async (e, id, size, quantity) => {
-    const authToken = localStorage.getItem("token");
-    if (!authToken) return alert("log in first");
-    const cartData = structuredClone(cartItem);
-    const action = e.target.dataset.action;
-
-    if (quantity === 0) {
-      cartData[id][size] = 0;
-    } else if (action === "decrease" && cartData[id][size] > 1) {
-      cartData[id][size] -= 1;
-    } else if (action === "increase") {
-      cartData[id][size] += 1;
-    }
-
-    setCartItem(cartData);
-
-    const response = await axios.post(
-      "http://localhost:8000/updateCartItem",
-      {
-        id,
-        quantity: cartData[id][size],
-        size,
-      },
-      {
-        headers: { Authorization: authToken },
-      }
-    );
-  };
-
-  const getCartItem = async () => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      const decoded = jwtDecode(token);
-      setUser(decoded);
-    }
-    try {
-      const response = await axios.post(
-        "http://localhost:8000/getCartItem",
-        {},
-        {
-          headers: {
-            Authorization: token,
-          },
-        }
-      );
-      setCartItem(response.data.cartData);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const fetchData = async () => {
-    try {
-      const response = await axios.post("http://localhost:8000");
-      const fetchedData = response.data.productData;
-      setCollectionProducts(fetchedData);
-    } catch (error) {
-      console.error("Error fetching products:", error);
-      setCollectionProducts([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchData();
-    getCartItem();
+    let active = true;
+    api.get("/products").then(({ data }) => {
+      if (active) setProducts(data.productData || []);
+    }).catch(() => { if (active) setError("Could not load the catalog. Please refresh to try again."); })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setUser(readUser());
+    if (!isAuthenticated || !token) { setCartItem({}); return; }
+    let active = true;
+    api.post("/getCartItem", {}, { headers: { Authorization: "Bearer " + token } })
+      .then(({ data }) => { if (active) setCartItem(data.cartData || {}); })
+      .catch(({ response }) => {
+        if (active && response?.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("sessionUser");
+          setIsAuthenticated(false);
+        }
+      });
+    return () => { active = false; };
   }, [isAuthenticated]);
 
-  useEffect(() => {
-    if (!collectionProducts) return;
-
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) {
-      fetchData();
-      return;
+  async function cartRequest(path, body) {
+    const token = localStorage.getItem("token");
+    if (!token) { alert("Please sign in first."); return; }
+    try {
+      const { data } = await api.post(path, body, { headers: { Authorization: "Bearer " + token } });
+      if (data.success) setCartItem(data.cartData || {});
+    } catch (error) {
+      alert(error.response?.data?.message || "Could not update your cart.");
     }
+  }
+  async function addToCart(id, size) {
+    if (!size) { alert("Select a size first."); return; }
+    await cartRequest("/cartItem", { id, size });
+  }
+  async function updateQuantity(event, id, size, quantity) {
+    const action = event.currentTarget?.dataset.action || event.target?.dataset.action;
+    const next = quantity === 0 ? 0 : action === "increase" ? quantity + 1 : quantity - 1;
+    await cartRequest("/updateCartItem", { id, size, quantity: next });
+  }
 
-    const filtered = collectionProducts.filter((prod) => {
-      return (
-        prod.name.toLowerCase().includes(query) ||
-        prod.subCategory.toLowerCase().includes(query)
-      );
-    });
+  const collectionProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return q ? products.filter(p => [p.name, p.category, p.subCategory].some(v => v?.toLowerCase().includes(q))) : products;
+  }, [products, searchQuery]);
 
-    setCollectionProducts(filtered);
-  }, [searchQuery]);
-
-  useEffect(() => {
-    setToken(localStorage.getItem("token"));
-    if (token) {
-      setUser(jwtDecode(token));
-    }
-  }, [token, isAuthenticated]);
-
-  useEffect(() => {
-    if (!collectionProducts) return;
-
-    const tempData = [];
-    let total = 0;
-    let totalItems = 0;
-
-    for (const id in cartItem) {
-      for (const size in cartItem[id]) {
-        const quantity = cartItem[id][size];
-        if (quantity > 0) {
-          const product = collectionProducts.find((p) => p._id === id);
-          if (product) {
-            tempData.push({ ...product, size, quantity });
-            total += quantity * product.price;
-            totalItems += quantity;
-          }
-        }
+  const productData = [];
+  let totalCost = 0;
+  let cartQuantity = 0;
+  for (const [id, sizes] of Object.entries(cartItem)) {
+    const product = products.find(p => p._id === id);
+    if (!product) continue;
+    for (const [size, quantity] of Object.entries(sizes)) {
+      if (quantity > 0) {
+        productData.push({ ...product, size, quantity });
+        totalCost += Number(product.price) * quantity;
+        cartQuantity += quantity;
       }
     }
-
-    setProductData(tempData);
-    setTotalCost(total);
-    setCartQuantity(totalItems);
-  }, [cartItem, collectionProducts]);
-
-  const contextValue = {
-    addToCart,
-    updateQuantity,
-    productData,
-    cartQuantity,
-    totalCost,
-    setSearchbtnClick,
-    searchbtnClick,
-    setSearchQuery,
-    searchQuery,
-    collectionProducts,
-    isLoading,
-    isAuthenticated,
-    setIsAuthenticated,
-    user,
-    setCartItem,
-    cartItem,
-  };
-
-  return (
-    <ShopContext.Provider value={contextValue}>{children}</ShopContext.Provider>
-  );
+  }
+  return <ShopContext.Provider value={{ addToCart, updateQuantity, productData, cartQuantity,
+    totalCost, setSearchbtnClick, searchbtnClick, setSearchQuery, searchQuery, collectionProducts,
+    isLoading, error, isAuthenticated, setIsAuthenticated, user, setCartItem, cartItem }}>
+    {children}
+  </ShopContext.Provider>;
 }
-
-export default ShopContextProvider;

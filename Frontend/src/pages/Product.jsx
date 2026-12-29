@@ -1,5 +1,4 @@
 import { useParams } from "react-router-dom";
-import Navbar from "../components/Navbar";
 import Rating from "../components/Rating";
 import { useContext, useEffect, useState } from "react";
 import Title from "../components/Title";
@@ -20,10 +19,10 @@ function Product() {
   const releatedProducts = allProducts
     ?.filter(
       (product) =>
-        product.category === myProd.category &&
+        myProd && product.category === myProd.category &&
         product.subCategory === myProd.subCategory
     )
-    .filter((item) => item._id !== myProd._id)
+    .filter((item) => item._id !== myProd?._id)
     .slice(0, 5);
 
   const cartHandler = () => {
@@ -38,7 +37,6 @@ function Product() {
 
   return (
     <>
-      <Navbar />
       {!myProd ? (
         <SkeletonContainer />
       ) : (
@@ -65,7 +63,7 @@ function Product() {
               <div className="">
                 <img
                   className="max-h-[280px]"
-                  src={myProd?.image[image]}
+                  src={myProd?.image?.[image]}
                   alt={`Image of ${myProd?.image[image]}`}
                 />
               </div>
@@ -80,7 +78,7 @@ function Product() {
                 <p>(5) </p>
               </div>
               <h1 className="text-3xl  text-gray-900  font-medium">
-                ${myProd?.price}
+                ₹{myProd?.price}
               </h1>
               <p className="text-sm">{myProd?.description}</p>
               <h3 className="text-gray-900 text-lg font-semibold">
@@ -143,18 +141,7 @@ function Product() {
             <div className="border border-gray-200 rounded-b-xl p-6 max-h-[480px] overflow-y-auto space-y-6 bg-white shadow-sm scrollbar-hide transition-all duration-300">
               {toggle === "description" && (
                 <>
-                  <p className="text-sm leading-relaxed text-gray-700">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                    Earum voluptatum blanditiis porro consequatur dolore animi
-                    ducimus, praesentium aut veritatis voluptatibus, nihil quam
-                    maxime eveniet dicta, suscipit quaerat culpa iste cumque!
-                  </p>
-                  <p className="text-sm leading-relaxed text-gray-700">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                    Earum voluptatum blanditiis porro consequatur dolore animi
-                    ducimus, praesentium aut veritatis voluptatibus, nihil quam
-                    maxime eveniet dicta, suscipit quaerat culpa iste cumque!
-                  </p>
+                  <p className="text-sm leading-relaxed text-gray-700">{myProd.description}</p>
                 </>
               )}
 

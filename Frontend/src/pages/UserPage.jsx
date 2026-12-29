@@ -5,11 +5,12 @@ import { Link, useNavigate } from "react-router-dom";
 const UserPage = () => {
   const { user, setIsAuthenticated } = useContext(ShopContext);
   const dummyUser = { name: "example", email: "example@gmail.com" };
-  const { name, email } = user.user || dummyUser;
+  const { name, email } = user || dummyUser;
   const navigate = useNavigate();
 
   const logoutHandler = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("sessionUser");
     setIsAuthenticated((prev) => !prev);
     navigate("/login");
   };

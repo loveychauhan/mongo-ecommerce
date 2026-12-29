@@ -1,187 +1,33 @@
-E-Commerce Web Application
- 
-A full-stack e-commerce web application built with the MERN stack (MongoDB, Express.js, React.js, Node.js). This project delivers a modern, animated user interface powered by Tailwind CSS and Framer Motion, featuring product browsing, cart management, category filtering, and a responsive design. Designed for scalability and a delightful user experience, it’s perfect for showcasing your skills to recruiters or building a real-world shopping platform.
-Whether you're browsing electronics, fashion, or home goods, this app offers an intuitive and engaging shopping journey across all devices.
+# Neu Commerce
 
-✨ Features
-This e-commerce platform is packed with practical and visually appealing features:
+A MongoDB-backed fashion storefront and separate admin workspace built with React, Vite, Express, and Cloudinary.
 
-Animated Sidebar Navigation: Smooth transitions for collapsing/expanding menus with Framer Motion.
-Responsive Product Grid: Adaptive layouts using Flexbox and Grid, optimized for desktop, tablet, and mobile.
-Cart Functionality: Add, remove, and update items dynamically with responsive product images.
-Category & Subcategory Filtering: Browse by categories (e.g., Electronics, Fashion) and subcategories with ease.
-Mobile-First Design: Touch-friendly and compact, perfect for shopping on the go.
-Bestseller Tagging: Automatically highlight top-selling products to grab attention.
-Modular Components: Clean, reusable code for easy maintenance and future growth (e.g., payment integration).
-Fast & Lightweight: React’s virtual DOM and MongoDB queries ensure quick load times.
+## Applications
 
-🛠 Tech Stack
-Built with cutting-edge tools for a robust full-stack experience:
-<<<<<<< HEAD
+| Directory | Purpose |
+| --- | --- |
+| `Frontend` | Customer storefront, catalog, account, cart and COD checkout |
+| `Admin` | Admin sign-in, product publishing and order viewing |
+| `Backend` | Express API, MongoDB persistence and Cloudinary image uploads |
 
+## Local setup
 
+Use Node.js 22. Run `npm ci` in each directory. Copy each `.env.example` to `.env.local` for the Vite apps and to `.env` for the backend. Fill in the backend credentials. Run `npm start` in Backend and `npm run dev` in each UI directory. Vite may select a different port if a default port is busy, so update `ALLOWED_ORIGINS` accordingly.
 
+## Deployment
 
+1. Create a MongoDB Atlas database user with access to the application database. Allow the backend host's outbound IP addresses in Atlas Network Access. Set `MONGODB_URI` to the Atlas connection string, including the database name. URL-encode special characters in the password.
+2. Create a Cloudinary account and set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` on the backend host. Generate a random `JWT_SECRET` of at least 32 characters. Keep these values private.
+3. On Render, create a Node web service with root directory `Backend`, build command `npm ci`, start command `npm start`, and health path `/health`. Render supplies `PORT`. Set `ALLOWED_ORIGINS` to the comma-separated HTTPS storefront and admin origins.
+4. On Vercel, import this repository twice, choosing `Frontend` and `Admin` respectively as root directories. Use Vite, `npm run build`, and output `dist`. Set `VITE_API_URL` to the HTTPS backend URL for both projects and redeploy after setting it. Set `VITE_ADMIN_URL` on Frontend and `VITE_STORE_URL` on Admin to connect the sites. Update backend `ALLOWED_ORIGINS` with the actual deployed origins and redeploy.
+5. To provision an admin, temporarily set `SEED_ADMIN=true`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` of 12–72 bytes on the backend host. Restart and confirm the admin was created. Remove all three variables and restart. Existing customer accounts are never promoted by this script.
+6. To populate the demo catalog, temporarily set `SEED_DEMO_DATA=true` and restart. The seed uploads bundled demo images to Cloudinary and inserts missing demo products. Remove the flag after success. Existing records are preserved. Cloudinary uploads may incur usage charges.
+7. Test storefront and admin in a private window. Confirm wrong passwords fail, customers cannot access admin endpoints, a product upload appears in the catalog, and COD checkout appears in orders. Free hosting may have cold starts.
 
+## Security notes
 
+Never commit secrets. If credentials were previously committed, rotate them in the issuing services and remove them from Git history if appropriate. Removing a file from the latest commit does not remove older copies. Admin access is checked on the API using the current database role. Online payments are intentionally unavailable until a verified payment integration is implemented.
 
+## Limitations
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-=======
->>>>>>> d776a88afedc567600c2fdd0f95c7d9072cc8ff8
-LayerTechnologiesPurposeFrontendReact.js, Tailwind CSS, Framer MotionDynamic UI, Styling, AnimationsBackendNode.js, Express.jsAPI Server, Business LogicDatabaseMongoDB (Mongoose)Data Storage, Schema ManagementToolsGit & GitHub, npm/yarnVersion Control, Dependencies
-
-Why MERN? All JavaScript, fast development, and scalable for e-commerce needs.
-
-🚀 Quick Start
-Get this app running locally in minutes! Here’s how:
-Prerequisites
-
-Node.js (v18+ recommended)
-MongoDB (local installation or Atlas cloud)
-Git
-
-Installation
-<<<<<<< HEAD
-
-=======
-```
->>>>>>> d776a88afedc567600c2fdd0f95c7d9072cc8ff8
-Clone the Repository:
-textgit clone https://github.com/loveychauhan/E-Commerce.git
-cd E-Commerce
-
-Install Dependencies:
-text# Install backend dependencies
-npm install
-
-# Install frontend dependencies (open a new terminal)
-cd client
-npm install
-<<<<<<< HEAD
-
-Configure Environment:
-=======
-```
-Configure Environment:
-```
->>>>>>> d776a88afedc567600c2fdd0f95c7d9072cc8ff8
-
-Create a .env file in the root directory based on .env.example (if provided, or create one):
-textMONGODB_URI=your_mongodb_connection_string  # e.g., mongodb://localhost:27017/ecommerce or Atlas URL
-PORT=5000
-JWT_SECRET=your_secret_key  # Optional, for future authentication
-
-For MongoDB Atlas, sign up at mongodb.com/cloud/atlas and copy your connection string.
-
-<<<<<<< HEAD
-
-Run the Application:
-text# Start the backend server (root directory)
-=======
-```
-Run the Application:
-text# Start the backend server (root directory)
-```
->>>>>>> d776a88afedc567600c2fdd0f95c7d9072cc8ff8
-npm run server
-# Backend runs on http://localhost:5000
-
-# Start the frontend (in client directory)
-npm start
-# Frontend runs on http://localhost:3000
-
-Explore:
-
-Open http://localhost:3000 in your browser.
-Browse products, add to cart, and filter categories!
-
-
-
-Deployment
-
-Frontend: Deploy to Vercel or Netlify by linking your GitHub repo.
-Backend: Deploy to Render, Heroku, or Railway, ensuring env vars are set.
-Database: Use MongoDB Atlas for a production-ready cloud database.
-<<<<<<< HEAD
-
-📁 Project Structure
-textE-Commerce/
-=======
-```
-
-📁 Project Structure
-```
-E-Commerce/
->>>>>>> d776a88afedc567600c2fdd0f95c7d9072cc8ff8
-├── backend/          # Express.js server, routes, models
-│   ├── models/       # MongoDB schemas (e.g., Product, Cart, Category)
-│   ├── routes/       # API endpoints (e.g., /products, /cart)
-│   ├── middleware/   # Error handling, future auth middleware
-│   └── server.js     # Entry point
-├── client/           # React frontend
-│   ├── src/
-│   │   ├── components/  # Reusable UI (e.g., ProductCard, Sidebar)
-│   │   ├── pages/       # Views (e.g., Home, Cart)
-│   │   ├── hooks/       # Custom hooks (e.g., useCart)
-│   │   └── utils/       # Helper functions (e.g., API calls)
-│   └── tailwind.config.js  # Tailwind CSS configuration
-├── .env.example      # Template for environment variables
-├── README.md         # This file!
-<<<<<<< HEAD
-🤝 Contributing
-Love this project? Want to make it better? Here’s how you can help:
-=======
->>>>>>> d776a88afedc567600c2fdd0f95c7d9072cc8ff8
-
-Fork the repository.
-Create a new branch (git checkout -b feature/your-feature).
-Make your changes and commit (git commit -m "Add your feature").
-Push to your branch (git push origin feature/your-feature).
-Open a Pull Request with a clear description of your changes.
-<<<<<<< HEAD
-=======
-```
->>>>>>> d776a88afedc567600c2fdd0f95c7d9072cc8ff8
-
-Please follow the Contributor Covenant Code of Conduct.
-📜 License
-This project is licensed under the MIT License - see the LICENSE file for details. (Add a LICENSE file with MIT terms if not present.)
-📧 Contact
-Have questions or suggestions? Reach out!
-
-GitHub: @loveychauhan
-Email: lovey.chauhan@example.com 
-LinkedIn: Your LinkedIn Profile 
-
-🙏 Acknowledgments
-
-Inspired by modern e-commerce platforms like Amazon and Shopify.
-Thanks to the open-source community for tools like React, Tailwind CSS, and MongoDB.
-Special shoutout to Graphic Era Deemed to be University for the learning environment!
-<<<<<<< HEAD
-=======
-
->>>>>>> d776a88afedc567600c2fdd0f95c7d9072cc8ff8
-# E-commerce-MERN
+This is a portfolio demonstration. Orders use cash on delivery, and there is no inventory reservation or payment processing. The login limiter is in-memory and applies per backend instance. Configure trusted proxy settings for your host and a shared limiter before production use.

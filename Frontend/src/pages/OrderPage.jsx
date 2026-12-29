@@ -1,5 +1,4 @@
-import axios from "axios";
-import Navbar from "../components/Navbar";
+import axios from "../api";
 import Title from "../components/Title";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -12,7 +11,7 @@ const OrderPage = () => {
     const fetchOrders = async () => {
       try {
         const response = await axios.post(
-          "http://localhost:8000/orders",
+          "/orders",
           {},
           { headers: { Authorization: token } }
         );
@@ -24,7 +23,7 @@ const OrderPage = () => {
       }
     };
 
-    return () => fetchOrders();
+    fetchOrders();
   }, [token]);
 
   function isoToMmDdYyyy(isoString) {
@@ -37,7 +36,6 @@ const OrderPage = () => {
   //
   return (
     <section>
-      <Navbar />
       <main
         className={`mx-auto mt-24 max-w-[1024px] min-h-[80vh] px-4 flex flex-col gap-6 `}>
         <Title highlitedText="My" normalText="Orders" />

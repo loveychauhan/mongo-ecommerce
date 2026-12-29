@@ -1,66 +1,28 @@
-import axios from "axios";
 import { useState } from "react";
+import api from "../api";
 
-function Login() {
+export default function Login({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  const submitHandler = async (e) => {
-    e.preventDefault();
-
-    const user = { email, password };
-
-    const response = await axios
-      .post("http://localhost:8000/login", user)
-      .catch((err) => {
-        console.log("error", err.message);
-      });
-
-    if (response.data.token) {
-      localStorage.setItem("token", response.data.token);
-    }
-  };
-  return (
-    <main className="mt-28 max-w-[768px] mx-auto">
-      <h1 className="text-3xl font-semibold text-center my-4">
-        You have not logged in
-      </h1>
-      {/* <form
-        action=""
-        className="border p-8 flex flex-col gap-4"
-        onSubmit={(e) => submitHandler(e)}>
-        <div className="flex  flex-col ">
-          <label htmlFor="email">Email</label>
-          <input
-            type="text"
-            name="email"
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="flex-1 border rounded-[4px] px-2 py-0.5 text-lg"
-            placeholder="example@g.co"
-          />
-        </div>
-        <div className="flex  flex-col ">
-          <label className="w-full" htmlFor="password">
-            Password
-          </label>
-          <input
-            type="text"
-            name="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="flex-1 border rounded-[4px] px-2 py-0.5 text-lg"
-            id="password"
-            placeholder="*******"
-          />
-        </div>
-        <button className="px-4 py-2 rounded-xl text-white bg-blue-700">
-          Login
-        </button>
-      </form> */}
-    </main>
-  );
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit(event) {
+    event.preventDefault(); setBusy(true); setError("");
+    try {
+      const { data } = await api.post("/login", { email, password });
+      if (data.user?.role !== "admin") { setError("Admin access required."); return; }
+      onLogin(data.token);
+    } catch (e) { setError(e.response?.data?.message || "Unable to sign in."); }
+    finally { setBusy(false); }
+  }
+  return <main className="min-h-screen bg-stone-100 flex items-center justify-center p-5">
+    <form onSubmit={submit} className="bg-white rounded-2xl border border-stone-200 shadow-sm p-8 w-full max-w-md space-y-4">
+      <p className="text-xs uppercase tracking-[.2em] text-stone-500">Neu commerce</p>
+      <h1 className="text-3xl font-semibold">Admin sign in</h1>
+      <input className="w-full border rounded-lg px-4 py-3" type="email" placeholder="Admin email" required value={email} onChange={e => setEmail(e.target.value)} />
+      <input className="w-full border rounded-lg px-4 py-3" type="password" placeholder="Password" required value={password} onChange={e => setPassword(e.target.value)} />
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      <button disabled={busy} className="w-full bg-stone-900 text-white rounded-lg py-3">{busy ? "Signing in…" : "Sign in"}</button>
+    </form>
+  </main>;
 }
-
-export default Login;

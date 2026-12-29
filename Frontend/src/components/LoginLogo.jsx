@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 
 const LoginLogo = ({ user }) => {
-  const logo = user.user?.email[0].toUpperCase() || "l";
+  const logo = user?.email?.[0]?.toUpperCase() || "N";
   return (
     <Link
       to="/user-space"

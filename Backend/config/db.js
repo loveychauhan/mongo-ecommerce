@@ -1,11 +1,7 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
 const connectDb = async () => {
-    try {
-        await mongoose.connect('mongodb://localhost:27017/ecommerce')
-    } catch (error) {
-        console.log('error')
-    }
-}
+  await mongoose.connect(process.env.MONGODB_URI);
+};
 
-export default connectDb
+export default connectDb;

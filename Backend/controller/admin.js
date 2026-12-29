@@ -1,90 +1,52 @@
-import userModel from "../models/userModel.js"
-import bcrypt from 'bcrypt'
-import jwt from 'jsonwebtoken'
-import { productA } from "../models/product.js"
-import orderModel from "../models/orderModel.js"
+import userModel from "../models/userModel.js";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import { productA } from "../models/product.js";
+import orderModel from "../models/orderModel.js";
 
-export const home = async (req, res) => {
-    const data = await productA.find()
-    return res.json({
-        message: 'data send',
-        productData: data,
-    })
+function session(user) {
+  return {
+    success: true,
+    token: jwt.sign({}, process.env.JWT_SECRET, { subject: String(user._id), expiresIn: "7d", algorithm: "HS256" }),
+    user: { _id: user._id, name: user.name, email: user.email, role: user.role || "customer" },
+  };
 }
 
-export const loginGet = (req, res) => {
-    res.json({ message: 'this is login page' })
+export async function home(req, res) {
+  res.json({ productData: await productA.find().sort({ date: -1 }) });
 }
 
-export const login = async (req, res) => {
-    const { email, password } = req.body
-
-    const user = await userModel.findOne({ email })
-
-    if (!user) {
-        return res.json({ message: 'User not exist' })
-    }
-
-    bcrypt.compare(password, user.password, function (err, result) {
-        if (err) {
-            return res.json({ message: "password did not match" })
-        }
-
-        const token = jwt.sign({ message: 'user password is correct ', user: user }, 'lovey')
-        res.json({ message: 'user Login successfully', token, user })
-    })
-
+export async function login(req, res) {
+  const { email, password } = req.body;
+  if (typeof email !== "string" || typeof password !== "string") {
+    return res.status(400).json({ success: false, message: "Email and password required" });
+  }
+  const user = await userModel.findOne({ email: email.trim().toLowerCase() }).select("+password");
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    return res.status(401).json({ success: false, message: "Invalid email or password" });
+  }
+  res.json(session(user));
 }
 
-
-export const signUp = async (req, res) => {
-    try {
-        const { name, email, password } = req.body
-
-        const user = await userModel.findOne({ email })
-
-        if (user) return res.json({ message: 'User already exist' })
-
-        const salt = await bcrypt.genSalt(10)
-        const hashedPassword = await bcrypt.hash(password, salt)
-        const newUser = await userModel.create({
-            name: name,
-            email: email,
-            password: hashedPassword,
-        })
-
-        const createUser = await userModel.findOne({ email })
-
-        const token = jwt.sign({ message: 'user password is correct ', user: createUser }, 'lovey')
-        res.json({ message: 'user created successfully', token, user })
-    } catch (error) {
-        return res.status(500).json({ message: "User creation failed" });
-    }
-
+export async function signUp(req, res) {
+  const { name, email, password } = req.body;
+  if (typeof name !== "string" || !name.trim() || typeof email !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      typeof password !== "string" || password.length < 8 || Buffer.byteLength(password) > 72) {
+    return res.status(400).json({ success: false, message: "Enter a name, valid email and password of 8–72 bytes" });
+  }
+  const normalized = email.trim().toLowerCase();
+  if (await userModel.findOne({ email: normalized })) {
+    return res.status(409).json({ success: false, message: "Email already registered" });
+  }
+  const user = await userModel.create({ name: name.trim(), email: normalized, password: await bcrypt.hash(password, 12) });
+  res.status(201).json(session(user));
 }
 
-
-
-
-export const orders = async (req, res) => {
-    const { userId } = req.body
-    try {
-        const order = await orderModel.find({ userId })
-        res.json({ message: 'success', success: true, cartData: order })
-    } catch (error) {
-        res.json({ message: 'cannot access order now!!', success: false })
-    }
-
+export async function orders(req, res) {
+  res.json({ success: true, cartData: await orderModel.find({ userId: req.user.id }).sort({ date: -1 }) });
 }
 
-
-export const showOrderItem = async (req, res) => {
-    try {
-        const data = await orderModel.find()
-
-        res.json({ message: "order Item send", data: data, status: true })
-    } catch (err) {
-        res.json({ message: "Order Item failed", status: false })
-    }
-
-} 
+export async function showOrderItem(req, res) {
+  res.json({ status: true, data: await orderModel.find().sort({ date: -1 }) });
+}

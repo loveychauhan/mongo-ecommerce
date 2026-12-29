@@ -1,96 +1,39 @@
 import { useContext, useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/contextProvider";
+import api from "../api";
 
-function Login() {
-  const [isSignin, setIsSignin] = useState(true);
-  const [token, setToken] = useState("");
-  const navigate = useNavigate();
+export default function Login() {
+  const [signIn, setSignIn] = useState(true);
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const { setIsAuthenticated } = useContext(ShopContext);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
-  const toggleMode = () => setIsSignin((prev) => !prev);
-
-  const submitHandler = async (e) => {
-    e.preventDefault();
-    const response = await axios.post(
-      `http://localhost:8000/${isSignin ? "login" : "signUp"}`,
-      formData
-    );
-
-    if (response.data.token) {
-      localStorage.setItem("token", response.data.token);
-      setFormData({ name: "", email: "", password: "" });
-      setToken(response.data.token);
-      setIsAuthenticated((prev) => !prev);
+  const navigate = useNavigate();
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true); setError("");
+    try {
+      const { data } = await api.post(signIn ? "/login" : "/signUp", form);
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("sessionUser", JSON.stringify(data.user));
+      setIsAuthenticated(true);
       navigate("/");
-    }
-  };
-
-  return (
-    <div className="min-h-[calc(100vh-150px)] flex items-center justify-center bg-gradient-to-br">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-md p-8 transition-all duration-300">
-        <h1 className="text-3xl font-bold text-center text-blue-700 mb-6 animate-fade-in">
-          {isSignin ? "Welcome Back" : "Create Your Account"}
-        </h1>
-
-        <form className="flex flex-col gap-4" onSubmit={submitHandler}>
-          {!isSignin && (
-            <input
-              type="text"
-              name="name"
-              placeholder="Full Name"
-              className="input-field"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-            />
-          )}
-
-          <input
-            type="email"
-            name="email"
-            placeholder="Email Address"
-            onChange={(e) =>
-              setFormData({ ...formData, email: e.target.value })
-            }
-            value={formData.email}
-            className="input-field"
-          />
-
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            onChange={(e) =>
-              setFormData({ ...formData, password: e.target.value })
-            }
-            value={formData.password}
-            className="input-field"
-          />
-
-          <button
-            type="submit"
-            className="w-full py-2 bg-blue-700 hover:bg-blue-600 text-white rounded-lg font-semibold transition-all duration-200">
-            {isSignin ? "Sign In" : "Sign Up"}
-          </button>
-        </form>
-
-        <p
-          onClick={toggleMode}
-          className="mt-4 text-sm text-center text-blue-500 cursor-pointer hover:underline transition">
-          {isSignin
-            ? "Don't have an account? Sign Up"
-            : "Already have an account? Sign In"}
-        </p>
-      </div>
-    </div>
-  );
+    } catch (e) { setError(e.response?.data?.message || "Unable to sign in. Please try again."); }
+    finally { setBusy(false); }
+  }
+  return <main className="min-h-screen flex items-center justify-center px-4 pt-20 pb-12 bg-[#f8f7f4]">
+    <form onSubmit={submit} className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-stone-200 p-8 space-y-4">
+      <p className="text-xs font-semibold uppercase tracking-[.2em] text-stone-500">Neu account</p>
+      <h1 className="text-3xl font-semibold text-stone-900">{signIn ? "Welcome back" : "Create an account"}</h1>
+      {!signIn && <input className="input-field w-full" placeholder="Full name" required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />}
+      <input className="input-field w-full" type="email" placeholder="Email address" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+      <input className="input-field w-full" type="password" placeholder="Password" required minLength={8} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
+      {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}
+      <button disabled={busy} className="w-full bg-stone-900 text-white rounded-lg py-3">{busy ? "Please wait…" : signIn ? "Sign in" : "Create account"}</button>
+      <button type="button" className="text-sm text-stone-600 underline" onClick={() => { setSignIn(!signIn); setError(""); }}>
+        {signIn ? "Create an account" : "Already have an account? Sign in"}
+      </button>
+    </form>
+  </main>;
 }
-
-export default Login;

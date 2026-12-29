@@ -1,11 +1,11 @@
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema({
-    name: { type: String },
-    email: { type: String },
-    password: { type: String },
-    cartData: { type: Object, default: {} }
-}, { minimize: false })
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  password: { type: String, required: true, select: false },
+  role: { type: String, enum: ["customer", "admin"], default: "customer" },
+  cartData: { type: Object, default: {} },
+}, { minimize: false });
 
-const userModel = mongoose.models.userModel || mongoose.model('userModel', userSchema)
-export default userModel
+export default mongoose.models.userModel || mongoose.model("userModel", userSchema);

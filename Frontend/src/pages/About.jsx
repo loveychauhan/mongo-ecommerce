@@ -1,4 +1,3 @@
-import Navbar from "../components/Navbar";
 import { assets } from "../assets/assets";
 import Footer from "../components/Footer";
 import BrandBar from "../components/BrandBar";
@@ -10,7 +9,6 @@ export default function About() {
   const offset = searchbtnClick ? "mt-28" : "mt-24";
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
 
       <main
         className={`flex-grow mx-4 transition-all ease-in-out duration-200 sm:mx-8 md:mx-16 ${offset}`}>

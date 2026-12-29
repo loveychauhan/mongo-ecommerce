@@ -1,0 +1,321 @@
+[
+  {
+    "name": "Women Round Neck Cotton Top",
+    "image": [
+      "p_img1.png"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "price": 100,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "bestseller": true,
+    "id": "neu-demo-1",
+    "description": "Women Round Neck Cotton Top from the Neu women collection."
+  },
+  {
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "image": [
+      "p_img2_1.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "price": 200,
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": true,
+    "id": "neu-demo-2",
+    "description": "Men Round Neck Pure Cotton T-shirt from the Neu men collection."
+  },
+  {
+    "name": "Girls Round Neck Cotton Top",
+    "image": [
+      "p_img3.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "price": 220,
+    "sizes": [
+      "S",
+      "L",
+      "XL"
+    ],
+    "bestseller": true,
+    "id": "neu-demo-3",
+    "description": "Girls Round Neck Cotton Top from the Neu kids collection."
+  },
+  {
+    "name": "Men Tapered Fit Flat-Front Trousers",
+    "image": [
+      "p_img7.png"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "price": 190,
+    "sizes": [
+      "S",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-7",
+    "description": "Men Tapered Fit Flat-Front Trousers from the Neu men collection."
+  },
+  {
+    "name": "Men Tapered Fit Flat-Front Trousers",
+    "image": [
+      "p_img10.png"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "price": 110,
+    "sizes": [
+      "S",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-10",
+    "description": "Men Tapered Fit Flat-Front Trousers from the Neu men collection."
+  },
+  {
+    "name": "Women Round Neck Cotton Top",
+    "image": [
+      "p_img13.png"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "price": 130,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-13",
+    "description": "Women Round Neck Cotton Top from the Neu women collection."
+  },
+  {
+    "name": "Men Tapered Fit Flat-Front Trousers",
+    "image": [
+      "p_img17.png"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "price": 150,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-17",
+    "description": "Men Tapered Fit Flat-Front Trousers from the Neu men collection."
+  },
+  {
+    "name": "Women Palazzo Pants with Waist Belt",
+    "image": [
+      "p_img20.png"
+    ],
+    "category": "Women",
+    "subCategory": "Bottomwear",
+    "price": 190,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-20",
+    "description": "Women Palazzo Pants with Waist Belt from the Neu women collection."
+  },
+  {
+    "name": "Boy Round Neck Pure Cotton T-shirt",
+    "image": [
+      "p_img23.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "price": 180,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-23",
+    "description": "Boy Round Neck Pure Cotton T-shirt from the Neu kids collection."
+  },
+  {
+    "name": "Women Zip-Front Relaxed Fit Jacket",
+    "image": [
+      "p_img26.png"
+    ],
+    "category": "Women",
+    "subCategory": "WinterWear",
+    "price": 220,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-26",
+    "description": "Women Zip-Front Relaxed Fit Jacket from the Neu women collection."
+  },
+  {
+    "name": "Women Round Neck Cotton Top",
+    "image": [
+      "p_img29.png"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "price": 210,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-29",
+    "description": "Women Round Neck Cotton Top from the Neu women collection."
+  },
+  {
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "image": [
+      "p_img32.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "price": 250,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-32",
+    "description": "Men Round Neck Pure Cotton T-shirt from the Neu men collection."
+  },
+  {
+    "name": "Women Zip-Front Relaxed Fit Jacket",
+    "image": [
+      "p_img35.png"
+    ],
+    "category": "Women",
+    "subCategory": "WinterWear",
+    "price": 240,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-35",
+    "description": "Women Zip-Front Relaxed Fit Jacket from the Neu women collection."
+  },
+  {
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "image": [
+      "p_img38.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "price": 280,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-38",
+    "description": "Men Round Neck Pure Cotton T-shirt from the Neu men collection."
+  },
+  {
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "image": [
+      "p_img41.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "price": 270,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-41",
+    "description": "Men Round Neck Pure Cotton T-shirt from the Neu men collection."
+  },
+  {
+    "name": "Women Zip-Front Relaxed Fit Jacket",
+    "image": [
+      "p_img44.png"
+    ],
+    "category": "Women",
+    "subCategory": "WinterWear",
+    "price": 310,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-44",
+    "description": "Women Zip-Front Relaxed Fit Jacket from the Neu women collection."
+  },
+  {
+    "name": "Kid Tapered Slim Fit Trouser",
+    "image": [
+      "p_img47.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Bottomwear",
+    "price": 300,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-47",
+    "description": "Kid Tapered Slim Fit Trouser from the Neu kids collection."
+  },
+  {
+    "name": "Women Zip-Front Relaxed Fit Jacket",
+    "image": [
+      "p_img51.png"
+    ],
+    "category": "Women",
+    "subCategory": "WinterWear",
+    "price": 320,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "id": "neu-demo-51",
+    "description": "Women Zip-Front Relaxed Fit Jacket from the Neu women collection."
+  }
+]

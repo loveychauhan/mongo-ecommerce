@@ -1,5 +1,4 @@
 import { useContext } from "react";
-import Navbar from "../components/Navbar";
 import Title from "../components/Title";
 import { assets } from "../assets/assets";
 import { useNavigate } from "react-router-dom";
@@ -11,7 +10,6 @@ export default function Cart() {
   const navigate = useNavigate();
   return (
     <div>
-      <Navbar />
       <main className="mx-auto mt-16 max-w-[1024px] min-h-[80vh] px-4 flex flex-col gap-6">
         <Title highlitedText="Cart" normalText="items" />
         {productData.length > 0 ? (

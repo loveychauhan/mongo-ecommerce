@@ -1,40 +1,24 @@
-import { v2 as cloudinary } from 'cloudinary';
+import { randomUUID } from "node:crypto";
 import { productA } from "../models/product.js";
-import { v4 as uuidv4 } from "uuid";
+import { uploadImage } from "../config/cloudinary.js";
 
-
-export const list = async (req, res) => {
-    const productList = await productA.find();
-    res.send(productList);
-};
-
-export const productList = async (req, res) => {
-    const formData = req.body
-    const { name, bestseller, category, description, price, sizes, subCategory } = formData;
-    const images = req.files
-    try {
-        const ImageUrl = await Promise.all(
-            images.map((image) => {
-                return cloudinary.uploader.upload(image.path)
-            }
-            ))
-
-        const imageUrlList = ImageUrl?.map((img) => img.secure_url)
-        const parsedSizes = JSON.parse(sizes);
-        await productA.create({
-            _id: uuidv4(),
-            name,
-            subCategory, price, description, bestseller, category, sizes: parsedSizes, image: imageUrlList
-        })
-
-
-        res.status(200).json({
-            success: true,
-            data: formData,
-            img: imageUrlList
-        });
-    } catch (error) {
-        res.json({ message: 'failed', success: false })
-    }
-
-};
+export async function productList(req, res) {
+  const { name, description, category, subCategory, price, sizes, bestseller } = req.body;
+  let parsedSizes;
+  try { parsedSizes = JSON.parse(sizes); } catch { parsedSizes = null; }
+  if (![name, description, category, subCategory].every(v => typeof v === "string" && v.trim()) ||
+      !Number.isFinite(Number(price)) || Number(price) <= 0 ||
+      !Array.isArray(parsedSizes) || !parsedSizes.length ||
+      !parsedSizes.every(s => ["S", "M", "L", "XL", "XXL"].includes(s)) ||
+      !["Men", "Women", "Kids"].includes(category) ||
+      !["Topwear", "Bottomwear", "WinterWear"].includes(subCategory) ||
+      !req.files?.length) {
+    return res.status(400).json({ success: false, message: "Valid product details and at least one image are required" });
+  }
+  const image = await Promise.all(req.files.map(file => uploadImage(file.buffer)));
+  const product = await productA.create({
+    _id: randomUUID(), name: name.trim(), description: description.trim(), category, subCategory,
+    price: String(Number(price)), sizes: parsedSizes, bestseller: bestseller === "true", image,
+  });
+  res.status(201).json({ success: true, product });
+}
